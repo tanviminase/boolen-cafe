@@ -1,0 +1,10 @@
+BOOLEN CAFE — SUPABASE SETUP
+
+1. Create a Supabase project.
+2. Open SQL Editor and run setup.sql.
+3. Create a staff user in Authentication → Users.
+4. Copy the Project URL and public anon/publishable key.
+5. Replace PASTE_YOUR_SUPABASE_PROJECT_URL and PASTE_YOUR_SUPABASE_ANON_KEY in index.html.
+6. Deploy index.html to GitHub Pages or Netlify.
+
+Never put the service_role key or database password in index.html.
