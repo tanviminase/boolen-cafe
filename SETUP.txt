@@ -1,10 +1,50 @@
-BOOLEN CAFE — SUPABASE SETUP
+BOOLEN CAFE — SECURE LIVE ORDERING SETUP
 
-1. Create a Supabase project.
-2. Open SQL Editor and run setup.sql.
-3. Create a staff user in Authentication → Users.
-4. Copy the Project URL and public anon/publishable key.
-5. Replace PASTE_YOUR_SUPABASE_PROJECT_URL and PASTE_YOUR_SUPABASE_ANON_KEY in index.html.
-6. Deploy index.html to GitHub Pages or Netlify.
+The public menu can be browsed without setup. Checkout and staff sign-in stay disabled
+until the café owner connects a Supabase project. This is intentional; do not put a
+service-role key or database password in this website.
 
-Never put the service_role key or database password in index.html.
+1. CREATE A SUPABASE PROJECT
+   Create a project in your Supabase account and wait for it to finish provisioning.
+
+2. CONFIGURE THE DATABASE
+   Open the Supabase SQL Editor and run the complete setup.sql file. It creates the
+   public menu, server-priced order function, staff-only access policies, and realtime
+   configuration. If an older version of this setup was used, run this updated script
+   to replace its broad order policies.
+
+3. CREATE A STAFF ACCOUNT
+   In Authentication → Users, invite or create the café staff user. In Supabase
+   Authentication settings, turn off public sign-ups; customers do not need accounts.
+   In SQL Editor, assign the staff role to the staff user's email (replace the example):
+
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"staff"}'::jsonb
+   where email = 'staff@example.com';
+
+   Confirm the statement updates exactly one user. Then sign out and back in so the
+   user's refreshed access token includes the staff role. Never assign this role to
+   customers. The database enforces it through row-level security, not just the UI.
+
+4. CONNECT THE WEBSITE
+   In Project Settings → API, copy the Project URL and the public anon/publishable key.
+   Replace the two PASTE_... values near the top of the script in index.html, then
+   commit and push that change to the repository's main branch. The public anon key is
+   designed to appear in frontend code; database row-level security protects the data.
+
+5. VERIFY BEFORE ACCEPTING ORDERS
+   Open the published site. Place a small test order from a customer browser; sign in
+   with the staff account in the kitchen tab on another device; check that it appears
+   live and that order statuses advance in sequence. Also verify a non-staff account
+   cannot view or update orders.
+
+SECURITY
+- Never publish the service_role/secret key, database password, or staff password.
+- Prices and totals are calculated in the database from the menu, not trusted from the
+  customer's browser. Staff order reads and status updates require app_metadata.role
+  to equal "staff"; the database also restricts status transitions.
+- A public ordering form can still receive spam. Before accepting real orders, enable
+  appropriate abuse protection (such as CAPTCHA verified server-side and rate limits)
+  and review Supabase backups, alerts, and account security.
+- No website can be guaranteed "unhackable." Keep Supabase and GitHub access protected
+  with strong unique passwords and MFA, and review provider security updates.
